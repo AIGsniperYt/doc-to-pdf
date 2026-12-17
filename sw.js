@@ -39,43 +39,60 @@ self.addEventListener("fetch", (event) => {
   const contentType = ASSETS[file];
   if (!contentType) return;
 
-  event.respondWith(serveAsset(event, file, contentType));
+  // Register the cache task while the fetch event is still dispatching. The
+  // browser-facing response can stream while the compressed copy is cached.
+  let finishCacheTask;
+  const cacheTask = new Promise((resolve) => { finishCacheTask = resolve; });
+  event.waitUntil(cacheTask);
+  event.respondWith(serveAsset(file, contentType, finishCacheTask));
 });
 
-async function serveAsset(event, file, contentType) {
-  const cache = await caches.open(CACHE_NAME);
-  const key = new Request(new URL("./bin/" + file + ".gz", self.registration.scope));
-  let compressed = await cache.match(key);
+async function serveAsset(file, contentType, finishCacheTask) {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    const key = new Request(new URL("./bin/" + file + ".gz", self.registration.scope));
+    let compressed = await cache.match(key);
 
-  if (!compressed) {
-    const response = await fetch(key, { cache: "force-cache" });
-    if (!response.ok) {
-      return new Response("Could not fetch the local conversion engine asset.", {
-        status: 502,
-        headers: { "Content-Type": "text/plain; charset=utf-8" }
-      });
-    }
-    const [forBrowserCache, forWorker] = response.body.tee();
-    compressed = new Response(forWorker, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/gzip",
-        "Cache-Control": "public, max-age=31536000, immutable"
+    if (!compressed) {
+      const response = await fetch(key, { cache: "force-cache" });
+      if (!response.ok || !response.body) {
+        finishCacheTask();
+        return new Response("Could not fetch the local conversion engine asset.", {
+          status: 502,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
       }
+
+      const [forBrowser, forCache] = response.body.tee();
+      const cacheResponse = new Response(forCache, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/gzip",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        }
+      });
+      cache.put(key, cacheResponse).catch(() => {}).finally(finishCacheTask);
+      compressed = new Response(forBrowser, {
+        status: 200,
+        headers: { "Content-Type": "application/gzip" }
+      });
+    } else {
+      finishCacheTask();
+    }
+
+    if (typeof DecompressionStream !== "function") {
+      return new Response("This browser cannot decompress the local conversion engine.", { status: 501 });
+    }
+
+    const headers = new Headers({
+      "Content-Type": contentType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff"
     });
-    event.waitUntil(cache.put(key, compressed));
-    compressed = new Response(forBrowserCache, { status: 200, headers: { "Content-Type": "application/gzip" } });
+    const body = compressed.body.pipeThrough(new DecompressionStream("gzip"));
+    return new Response(body, { status: 200, headers });
+  } catch (error) {
+    finishCacheTask();
+    throw error;
   }
-
-  if (typeof DecompressionStream !== "function") {
-    return new Response("This browser cannot decompress the local conversion engine.", { status: 501 });
-  }
-
-  const headers = new Headers({
-    "Content-Type": contentType,
-    "Cache-Control": "public, max-age=31536000, immutable",
-    "X-Content-Type-Options": "nosniff"
-  });
-  const body = compressed.body.pipeThrough(new DecompressionStream("gzip"));
-  return new Response(body, { status: 200, headers });
 }
