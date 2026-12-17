@@ -93,7 +93,7 @@ button { font: inherit; }
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: .4;
+  opacity: .68;
 }
 
 .topbar, main, .footer { position: relative; z-index: 1; }
@@ -114,7 +114,7 @@ button { font: inherit; }
   font-weight: 600;
   letter-spacing: -.045em;
 }
-.brand span { color: var(--emerald); }
+.brand .brand-accent { color: var(--emerald); }
 .top-actions { display: flex; align-items: center; gap: 24px; }
 .nav-link {
   color: var(--text-muted);
@@ -172,6 +172,7 @@ main {
   font-size: .78rem;
   font-weight: 600;
 }
+.pdf-heading { color: var(--emerald); }
 .flow-arrow {
   display: flex;
   align-items: center;
