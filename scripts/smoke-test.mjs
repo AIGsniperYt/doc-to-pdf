@@ -11,7 +11,23 @@ const page = await browser.newPage({ acceptDownloads: true });
 page.setDefaultTimeout(180000);
 
 const pageErrors = [];
+const consoleErrors = [];
+const requestFailures = [];
+const badResponses = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
+page.on("console", (message) => {
+  if (message.type() === "error") consoleErrors.push(message.text());
+});
+page.on("requestfailed", (request) => requestFailures.push({
+  url: request.url(),
+  error: request.failure()?.errorText
+}));
+page.on("response", (response) => {
+  if (response.status() >= 400) badResponses.push({
+    status: response.status(),
+    url: response.url()
+  });
+});
 
 try {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
@@ -22,11 +38,39 @@ try {
   assert.equal(await page.locator("#convertButton").isDisabled(), false);
 
   await page.locator("#convertButton").click();
-  await page.waitForFunction(() => {
-    const results = document.querySelector("#resultsSection");
-    const error = document.querySelector("#errorMessage");
-    return (results && !results.hidden) || (error && !error.hidden);
-  }, { timeout: 180000 });
+  try {
+    await page.waitForFunction(() => {
+      const results = document.querySelector("#resultsSection");
+      const error = document.querySelector("#errorMessage");
+      return (results && !results.hidden) || (error && !error.hidden);
+    }, { timeout: 90000 });
+  } catch (cause) {
+    const state = await page.evaluate(() => ({
+      status: document.querySelector("#statusText")?.textContent,
+      detail: document.querySelector("#statusDetail")?.textContent,
+      error: document.querySelector("#errorMessage")?.textContent,
+      controller: !!navigator.serviceWorker.controller,
+      frames: Array.from(document.querySelectorAll("iframe")).map((frame) => {
+        try {
+          return {
+            src: frame.src,
+            title: frame.contentDocument?.title,
+            readyState: frame.contentDocument?.readyState,
+            loState: frame.contentWindow?.__loState || null,
+            loLog: frame.contentWindow?.__loLog?.slice(-30) || [],
+            module: !!frame.contentWindow?.Module,
+            fs: !!frame.contentWindow?.FS
+          };
+        } catch (error) {
+          return { src: frame.src, inspectionError: error.message };
+        }
+      })
+    }));
+    throw new Error("Conversion did not finish. Diagnostics: " + JSON.stringify({
+      state, pageErrors, consoleErrors, requestFailures, badResponses,
+      cause: cause.message
+    }, null, 2));
+  }
 
   const appError = await page.locator("#errorMessage").textContent();
   if (await page.locator("#errorMessage").isVisible()) {
