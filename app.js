@@ -78,9 +78,6 @@ function updateQueue() {
     const row = document.createElement("li");
     row.className = "file-row";
 
-    const type = document.createElement("span");
-    type.className = "file-type";
-    type.textContent = file.name.toLowerCase().endsWith(".docx") ? "DOCX" : "DOC";
 
     const info = document.createElement("span");
     info.className = "file-info";
@@ -105,7 +102,7 @@ function updateQueue() {
       clearError();
     });
 
-    row.append(type, info, remove);
+    row.append(info, remove);
     fileList.append(row);
   });
 }
@@ -175,9 +172,6 @@ function addResultRow(output, downloadName) {
   const row = document.createElement("li");
   row.className = "result-row";
 
-  const type = document.createElement("span");
-  type.className = "file-type";
-  type.textContent = "PDF";
 
   const info = document.createElement("span");
   info.className = "file-info";
@@ -201,7 +195,7 @@ function addResultRow(output, downloadName) {
   link.textContent = "Download";
   link.setAttribute("aria-label", `Download ${downloadName}`);
 
-  row.append(type, info, link);
+  row.append(info, link);
   resultList.append(row);
 }
 
