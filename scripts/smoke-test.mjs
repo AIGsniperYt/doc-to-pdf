@@ -15,7 +15,7 @@ page.on("pageerror", (error) => pageErrors.push(error.message));
 
 try {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-  assert.equal(await page.title(), "doc-to-pdf — private Word to PDF conversion");
+  assert.equal(await page.title(), "doc-to-pdf");
 
   await page.setInputFiles("#fileInput", fixture);
   assert.match(await page.locator("#queueCount").textContent(), /1 document selected/);
@@ -33,6 +33,7 @@ try {
     throw new Error("Converter reported an error: " + appError);
   }
   await page.locator("#resultList .download-link").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#outputEmpty").isVisible(), false, "PDF output pane did not replace its empty state.");
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
