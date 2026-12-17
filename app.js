@@ -4,7 +4,6 @@ import "./network.js";
 const $ = (id) => document.getElementById(id);
 const fileInput = $("fileInput");
 const dropZone = $("dropZone");
-const browseButton = $("browseButton");
 const fileList = $("fileList");
 const queueSection = $("queueSection");
 const queueCount = $("queueCount");
@@ -70,7 +69,6 @@ function updateQueue() {
   queueCount.textContent = `${queue.length} ${queue.length === 1 ? "document" : "documents"} selected`;
   convertButton.disabled = !supported || queue.length === 0 || running;
   fileInput.disabled = running;
-  browseButton.disabled = running;
   clearButton.disabled = running;
   dropZone.setAttribute("aria-disabled", String(running));
   convertButtonLabel.textContent = running ? "Converting…" : "Convert to PDF";
@@ -284,13 +282,8 @@ fileInput.addEventListener("change", () => {
   fileInput.value = "";
 });
 
-browseButton.addEventListener("click", (event) => {
-  event.stopPropagation();
-  fileInput.click();
-});
-
 dropZone.addEventListener("click", (event) => {
-  if (event.target.closest("button")) return;
+  if (event.target === fileInput) return;
   fileInput.click();
 });
 
