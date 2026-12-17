@@ -8,7 +8,7 @@ assert.ok(fixture, "Pass the generated .docx fixture path as the first argument.
 
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 const page = await browser.newPage({ acceptDownloads: true });
-page.setDefaultTimeout(10 * 60 * 1000);
+page.setDefaultTimeout(180000);
 
 const pageErrors = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -22,6 +22,16 @@ try {
   assert.equal(await page.locator("#convertButton").isDisabled(), false);
 
   await page.locator("#convertButton").click();
+  await page.waitForFunction(() => {
+    const results = document.querySelector("#resultsSection");
+    const error = document.querySelector("#errorMessage");
+    return (results && !results.hidden) || (error && !error.hidden);
+  }, { timeout: 180000 });
+
+  const appError = await page.locator("#errorMessage").textContent();
+  if (await page.locator("#errorMessage").isVisible()) {
+    throw new Error("Converter reported an error: " + appError);
+  }
   await page.locator("#resultList .download-link").waitFor({ state: "visible" });
 
   const [download] = await Promise.all([
