@@ -24,60 +24,75 @@
   </header>
 
   <main>
-    <p class="intro-note">Convert .doc and .docx documents to PDF.</p>
-
-    <section class="converter" aria-label="Word to PDF converter">
-      <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop Word documents">
-        <input id="fileInput" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
-        <svg class="file-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <path d="M10 5.5h18l10 10v27H10z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M28 5.5v11h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M17 27h14M17 33h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M24 20v8m-3-5 3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <p class="drop-title">Drop Word documents here</p>
-        <p class="drop-browse">or <button class="text-button" id="browseButton" type="button">browse files</button></p>
-        <p class="format-note">.doc&nbsp; · &nbsp;.docx</p>
-      </div>
-
-      <div class="queue-section" id="queueSection" hidden>
-        <div class="queue-heading">
-          <span id="queueCount">0 documents selected</span>
-          <button class="plain-button" id="clearButton" type="button">Clear</button>
+    <section class="workflow" aria-label="Word to PDF conversion">
+      <div class="stage input-stage">
+        <div class="stage-heading">Word documents</div>
+        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop Word documents">
+          <input id="fileInput" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+          <svg class="file-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M10 5.5h18l10 10v27H10z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M28 5.5v11h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M17 27h14M17 33h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M24 20v8m-3-5 3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p class="drop-title">Drop files here</p>
+          <p class="drop-browse">or <button class="text-button" id="browseButton" type="button">browse</button></p>
+          <p class="format-note">.doc&nbsp; · &nbsp;.docx</p>
         </div>
-        <ul class="file-list" id="fileList" aria-live="polite"></ul>
-      </div>
-
-      <p class="privacy-line">Your documents stay on this device. The conversion engine downloads once (about 80 MB) and is cached by your browser.</p>
-
-      <div class="compatibility-warning" id="compatibilityWarning" hidden>
-        This browser does not support the converter. Use a recent version of Chrome or Edge (137+).
-      </div>
-
-      <div class="conversion-status" id="statusPanel" hidden aria-live="polite">
-        <div class="status-line">
-          <span id="statusText">Preparing conversion…</span>
-          <span class="status-detail" id="statusDetail"></span>
+        <div class="queue-section" id="queueSection" hidden>
+          <div class="queue-heading">
+            <span id="queueCount">0 documents selected</span>
+            <button class="plain-button" id="clearButton" type="button">Clear</button>
+          </div>
+          <ul class="file-list" id="fileList" aria-live="polite"></ul>
         </div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       </div>
 
-      <div class="converter-actions">
+      <div class="flow-arrow" aria-hidden="true">→</div>
+
+      <div class="stage output-stage">
+        <div class="stage-heading">PDF</div>
+        <div class="output-empty" id="outputEmpty">
+          <svg class="pdf-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M10 5.5h18l10 10v27H10z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M28 5.5v11h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M16 27h16M16 32h16M16 37h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <p>Converted files will appear here.</p>
+        </div>
+        <section class="results" id="resultsSection" hidden aria-labelledby="resultsTitle">
+          <div class="results-heading">
+            <h2 id="resultsTitle">Ready to download</h2>
+            <p id="resultsSummary"></p>
+          </div>
+          <ul class="result-list" id="resultList"></ul>
+        </section>
+      </div>
+
+      <div class="workflow-bottom">
+        <div class="conversion-status" id="statusPanel" hidden aria-live="polite">
+          <div class="status-line">
+            <span id="statusText">Preparing conversion…</span>
+            <span class="status-detail" id="statusDetail"></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="compatibility-warning" id="compatibilityWarning" hidden>
+          This browser does not support the converter. Use a recent version of Chrome or Edge (137+).
+        </div>
+        <p class="error-message" id="errorMessage" role="alert" hidden></p>
         <button class="convert-button" id="convertButton" type="button" disabled>
           <span id="convertButtonLabel">Convert to PDF</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
+    </section>
 
-      <section class="results" id="resultsSection" hidden aria-labelledby="resultsTitle">
-        <div class="results-heading">
-          <h2 id="resultsTitle">Converted files</h2>
-          <p id="resultsSummary"></p>
-        </div>
-        <ul class="result-list" id="resultList"></ul>
-      </section>
-
-      <p class="error-message" id="errorMessage" role="alert" hidden></p>
+    <section class="tool-info" aria-label="About this tool">
+      <p><strong>Purpose:</strong> A small utility for turning older Word documents into PDFs.</p>
+      <p><strong>Why it exists:</strong> .doc files can be awkward to use with Google Classroom and newer note-taking apps.</p>
+      <p><strong>How it works:</strong> LibreOffice runs in your browser, so your documents are converted on this device and never uploaded.</p>
+      <p><strong>What to expect:</strong> The first run downloads an approximately 80 MB engine and can be slow or memory-intensive; your browser caches it for later use.</p>
     </section>
   </main>
 
