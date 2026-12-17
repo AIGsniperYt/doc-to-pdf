@@ -71,6 +71,10 @@ function updateQueue() {
   queueSection.hidden = queue.length === 0;
   queueCount.textContent = `${queue.length} ${queue.length === 1 ? "document" : "documents"} selected`;
   convertButton.disabled = !supported || queue.length === 0 || running;
+  fileInput.disabled = running;
+  browseButton.disabled = running;
+  clearButton.disabled = running;
+  dropZone.setAttribute("aria-disabled", String(running));
   convertButtonLabel.textContent = running ? "Converting…" : "Convert to PDF";
   queueHint.textContent = queue.length
     ? "Original documents remain unchanged."
@@ -113,6 +117,7 @@ function updateQueue() {
 }
 
 function addFiles(fileListLike) {
+  if (running) return;
   const picked = Array.from(fileListLike || []);
   if (!picked.length) return;
 
