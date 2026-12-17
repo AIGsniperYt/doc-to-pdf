@@ -162,11 +162,13 @@ function makeEngineInputs(files) {
   });
 }
 
-function setStatus(message, detail = "", complete = false) {
+function setStatus(message, detail = "", complete = false, failed = false) {
   statusPanel.hidden = false;
   statusText.textContent = message;
   statusDetail.textContent = detail;
   statusIndicator.classList.toggle("busy", !complete);
+  statusIndicator.classList.toggle("failed", failed);
+  progressFill.classList.toggle("failed", failed);
   progressFill.classList.toggle("indeterminate", !complete);
   if (complete) progressFill.style.width = "100%";
   else progressFill.style.width = "";
@@ -275,7 +277,7 @@ async function runConversion() {
 
     if (failed) showError("One or more documents could not be converted. The successful PDFs are ready above.");
   } catch (error) {
-    setStatus("Conversion stopped", "No document was uploaded", true);
+    setStatus("Conversion stopped", "No document was uploaded", true, true);
     showError(error instanceof Error ? error.message : String(error));
   } finally {
     running = false;
