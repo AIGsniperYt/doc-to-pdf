@@ -11,9 +11,7 @@ const queueCount = $("queueCount");
 const clearButton = $("clearButton");
 const convertButton = $("convertButton");
 const convertButtonLabel = $("convertButtonLabel");
-const queueHint = $("queueHint");
 const statusPanel = $("statusPanel");
-const statusIndicator = $("statusIndicator");
 const statusText = $("statusText");
 const statusDetail = $("statusDetail");
 const progressFill = $("progressFill");
@@ -40,7 +38,6 @@ const supported = (
 if (!supported) {
   compatibilityWarning.hidden = false;
   convertButton.disabled = true;
-  queueHint.textContent = "Use a current Chrome or Edge browser on HTTPS.";
 }
 
 function formatBytes(bytes) {
@@ -76,9 +73,6 @@ function updateQueue() {
   clearButton.disabled = running;
   dropZone.setAttribute("aria-disabled", String(running));
   convertButtonLabel.textContent = running ? "Converting…" : "Convert to PDF";
-  queueHint.textContent = queue.length
-    ? "Original documents remain unchanged."
-    : "Your documents never leave this device.";
 
   queue.forEach((file, index) => {
     const row = document.createElement("li");
@@ -171,8 +165,6 @@ function setStatus(message, detail = "", complete = false, failed = false) {
   statusPanel.hidden = false;
   statusText.textContent = message;
   statusDetail.textContent = detail;
-  statusIndicator.classList.toggle("busy", !complete);
-  statusIndicator.classList.toggle("failed", failed);
   progressFill.classList.toggle("failed", failed);
   progressFill.classList.toggle("indeterminate", !complete);
   if (complete) progressFill.style.width = "100%";
