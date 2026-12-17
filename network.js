@@ -9,7 +9,7 @@ if (canvas && context) {
   let rgb = [76, 255, 154];
   let lastFrame = 0;
   let frameId = 0;
-  const maxDistance = 168;
+  const maxDistance = 188;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function readAccent() {
@@ -26,7 +26,7 @@ if (canvas && context) {
       y: Math.random() * height,
       vx: (Math.random() - 0.5) * 0.22,
       vy: (Math.random() - 0.5) * 0.22,
-      radius: 0.75 + Math.random() * 0.75,
+      radius: 1.1 + Math.random() * 1.15,
       connections: 3 + Math.floor(Math.random() * 3)
     }));
   }
@@ -49,7 +49,7 @@ if (canvas && context) {
         node.y *= sy;
       }
     } else {
-      const count = Math.max(30, Math.min(78, Math.round((width * height) / 30000)));
+      const count = Math.max(30, Math.min(78, Math.round((width * height) / 24000)));
       nodes = makeNodes(count);
     }
     draw();
@@ -136,7 +136,7 @@ if (canvas && context) {
       for (const link of nearby.slice(0, a.connections)) {
         if (link.index <= i) continue;
         const b = nodes[link.index];
-        const alpha = 0.23 * (1 - link.distance / maxDistance);
+        const alpha = 0.38 * (1 - link.distance / maxDistance);
         context.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
         context.beginPath();
         context.moveTo(a.x, a.y);
@@ -148,7 +148,7 @@ if (canvas && context) {
     for (const node of nodes) {
       context.beginPath();
       context.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      context.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.38)`;
+      context.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.68)`;
       context.fill();
     }
   }
