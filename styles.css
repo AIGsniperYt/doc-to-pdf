@@ -221,19 +221,6 @@ main {
   background: var(--input-bg);
   border-radius: 6px;
 }
-.file-type {
-  width: 34px;
-  height: 36px;
-  flex: 0 0 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 5px;
-  background: rgba(var(--emerald-rgb),.08);
-  color: var(--emerald);
-  font-size: .55rem;
-  font-weight: 600;
-  letter-spacing: .02em;
-}
 .file-info { min-width: 0; flex: 1; }
 .file-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; font-weight: 500; color: var(--text-soft); }
 .file-size { display: block; font-size: .65rem; color: var(--text-muted); margin-top: 1px; }
