@@ -33,6 +33,36 @@ try {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   assert.equal(await page.title(), "doc-to-pdf");
 
+  // Check the signature treatment itself, not just the conversion workflow.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#networkCanvas");
+    return canvas instanceof HTMLCanvasElement && canvas.width > 0 && canvas.height > 0;
+  });
+  await page.evaluate(() => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  }));
+  const visualState = await page.evaluate(() => {
+    const canvas = document.querySelector("#networkCanvas");
+    const context = canvas.getContext("2d");
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let visiblePixels = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 48) visiblePixels++;
+    }
+    return {
+      brandDoc: getComputedStyle(document.querySelector(".brand-accent")).color,
+      brandPdf: getComputedStyle(document.querySelectorAll(".brand-accent")[1]).color,
+      pdfHeading: getComputedStyle(document.querySelector(".pdf-heading")).color,
+      canvasOpacity: Number(getComputedStyle(canvas).opacity),
+      visiblePixels
+    };
+  });
+  assert.equal(visualState.brandDoc, "rgb(76, 255, 154)");
+  assert.equal(visualState.brandPdf, "rgb(76, 255, 154)");
+  assert.equal(visualState.pdfHeading, "rgb(76, 255, 154)");
+  assert.ok(visualState.canvasOpacity >= 0.65, "Signature network canvas is too faint.");
+  assert.ok(visualState.visiblePixels > 100, "Signature network canvas did not draw visible particles/links.");
+
   await page.setInputFiles("#fileInput", fixture);
   assert.match(await page.locator("#queueCount").textContent(), /1 document selected/);
   assert.equal(await page.locator("#convertButton").isDisabled(), false);
