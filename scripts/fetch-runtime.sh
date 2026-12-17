@@ -16,7 +16,12 @@ fetch() {
   curl --fail --location --retry 3 --silent --show-error \
     "$BASE/$name.gz" -o "$OUT/$name.gz"
   printf '%s  %s\n' "$expected" "$name.gz" | (cd "$OUT" && sha256sum --check --status -)
-  echo "Verified $name.gz"
+  # The cooperative pthread shim loads worker scripts with synchronous XHR.
+  # Service workers cannot reliably intercept that path, so ship the verified
+  # uncompressed file as well as the gzip source used by normal browser fetches.
+  gzip --decompress --stdout "$OUT/$name.gz" > "$OUT/$name"
+  test -s "$OUT/$name"
+  echo "Verified $name.gz and assembled $name"
 }
 
 fetch "soffice.js" "edac977a054d0368bcb888dde14dd0316dd7b3239b893f1477996d8f44ea1fb6"
