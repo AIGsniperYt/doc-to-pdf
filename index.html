@@ -13,9 +13,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-
+  <canvas id="networkCanvas" aria-hidden="true"></canvas>
   <header class="topbar">
     <a class="brand" href="./" aria-label="doc-to-pdf home">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -29,9 +27,9 @@
 
   <main>
     <section class="hero">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> A free browser utility</div>
-      <h1>Word to PDF.<br><span>Nothing leaves your device.</span></h1>
-      <p class="hero-copy">Convert Word documents without uploading them, creating an account or hitting a usage limit. The conversion happens on your computer.</p>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> PRIVATE · FREE · IN YOUR BROWSER</div>
+      <h1>Word documents,<br><span>meet PDF.</span></h1>
+      <p class="hero-copy">Convert .doc and .docx files without uploading them. No account, no limits, no server processing.</p>
     </section>
 
     <section class="converter glass" aria-labelledby="converterTitle">
@@ -41,7 +39,7 @@
           <h2 id="converterTitle">Choose your documents</h2>
           <p class="subtle">Word 97–2003 (.doc) and Word Open XML (.docx)</p>
         </div>
-        <div class="local-badge"><span></span> Local processing</div>
+        <div class="local-badge"><span></span> Runs locally</div>
       </div>
 
       <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop Word documents">
@@ -54,9 +52,9 @@
             <path d="M24 20v8m-3-5 3-3 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <h3>Drop your Word files here</h3>
-        <p>or <button class="text-button" id="browseButton" type="button">browse files</button> on your computer</p>
-        <span class="format-note">.DOC&nbsp; · &nbsp;.DOCX&nbsp; · &nbsp;Multiple files supported</span>
+        <h3>Drop Word files here</h3>
+        <p>or <button class="text-button" id="browseButton" type="button">browse your computer</button></p>
+        <span class="format-note">.DOC&nbsp; · &nbsp;.DOCX&nbsp; · &nbsp;MULTIPLE FILES SUPPORTED</span>
       </div>
 
       <div class="queue-section" id="queueSection" hidden>
@@ -67,13 +65,13 @@
         <ul class="file-list" id="fileList" aria-live="polite"></ul>
       </div>
 
-      <div class="engine-notice" id="engineNotice">
-        <span class="notice-icon" aria-hidden="true">i</span>
-        <p><strong>First visit?</strong> The local conversion engine is an approximately 80 MB download. Your browser caches it for future visits; your documents are never part of that download.</p>
+      <div class="privacy-note">
+        <span class="privacy-icon" aria-hidden="true">◇</span>
+        <span>Your documents stay on this device. The converter engine is downloaded separately and cached by your browser.</span>
       </div>
 
       <div class="compatibility-warning" id="compatibilityWarning" hidden>
-        This browser does not support the features required by the converter. Please use a recent version of Chrome or Edge (version 137 or newer).
+        This browser does not support the features required by the converter. Please use a recent version of Chrome or Edge (137+).
       </div>
 
       <div class="conversion-status" id="statusPanel" hidden aria-live="polite">
@@ -86,7 +84,7 @@
       </div>
 
       <div class="converter-actions">
-        <span class="queue-hint" id="queueHint">Your original files are left untouched.</span>
+        <span class="queue-hint" id="queueHint">Your original files are never changed.</span>
         <button class="convert-button" id="convertButton" type="button" disabled>
           <span id="convertButtonLabel">Convert to PDF</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -103,23 +101,6 @@
 
       <div class="error-message" id="errorMessage" role="alert" hidden></div>
     </section>
-
-    <section class="trust-row" aria-label="How this tool works">
-      <article class="trust-item">
-        <span class="trust-icon" aria-hidden="true">⌁</span>
-        <div><h3>Private by design</h3><p>Documents are processed in your browser, not uploaded to a server.</p></div>
-      </article>
-      <article class="trust-item">
-        <span class="trust-icon" aria-hidden="true">∞</span>
-        <div><h3>No conversion limits</h3><p>No account, subscription, watermark or per-file charge.</p></div>
-      </article>
-      <article class="trust-item">
-        <span class="trust-icon" aria-hidden="true">↗</span>
-        <div><h3>Powered by LibreOffice</h3><p>A full document engine, running locally through WebAssembly.</p></div>
-      </article>
-    </section>
-
-    <p class="fine-print">Conversion quality depends on the source document, fonts and browser. Very complex Word layouts may render differently from Microsoft Word.</p>
   </main>
 
   <footer class="footer">
