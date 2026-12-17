@@ -48,9 +48,15 @@ if (canvas && context) {
         node.x *= sx;
         node.y *= sy;
       }
-    } else {
-      const count = Math.max(30, Math.min(78, Math.round((width * height) / 24000)));
-      nodes = makeNodes(count);
+    }
+
+    // Keep the network at a consistent visual density across screen sizes.
+    // The cap prevents quadratic connection checks becoming expensive on 4K displays.
+    const targetCount = Math.max(24, Math.min(220, Math.round((width * height) / 14000)));
+    if (nodes.length < targetCount) {
+      nodes.push(...makeNodes(targetCount - nodes.length));
+    } else if (nodes.length > targetCount) {
+      nodes.length = targetCount;
     }
     draw();
   }
