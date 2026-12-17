@@ -16,6 +16,7 @@ const statusText = $("statusText");
 const statusDetail = $("statusDetail");
 const progressFill = $("progressFill");
 const resultsSection = $("resultsSection");
+const outputEmpty = $("outputEmpty");
 const resultsTitle = $("resultsTitle");
 const resultsSummary = $("resultsSummary");
 const resultList = $("resultList");
@@ -226,6 +227,7 @@ async function runConversion() {
   clearError();
   revokeDownloads();
   resultsSection.hidden = true;
+  outputEmpty.hidden = false;
   resultList.replaceChildren();
   updateQueue();
   setStatus("Preparing local conversion engine…", "First use downloads the engine once");
@@ -264,6 +266,7 @@ async function runConversion() {
       ? `${successes} converted · ${failed} could not be converted`
       : `${successes} document${successes === 1 ? "" : "s"} converted successfully`;
     resultsSection.hidden = false;
+    outputEmpty.hidden = true;
     setStatus("Conversion complete", `${successes} PDF${successes === 1 ? "" : "s"} created`, true);
 
     if (failed) showError("One or more documents could not be converted. The successful PDFs are ready above.");
