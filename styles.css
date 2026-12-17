@@ -270,6 +270,12 @@ main { width: min(100% - 40px,780px); margin: 0 auto; }
 }
 .engine-notice p { margin: 0; color: var(--text-muted); font-size: .67rem; line-height: 1.65; }
 .engine-notice strong { color: var(--text-soft); font-weight: 600; }
+.privacy-note {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin-top: 15px; padding: 0 2px;
+  color: var(--text-muted); font-size: .65rem; line-height: 1.6;
+}
+.privacy-icon { color: var(--emerald); font-size: .9rem; line-height: 1.35; }
 .compatibility-warning,.error-message {
   margin-top: 14px; padding: 12px 14px; border-radius: 9px;
   color: var(--danger); border: 1px solid rgba(255,133,133,.22);
